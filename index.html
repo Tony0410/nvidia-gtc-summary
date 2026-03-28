@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVIDIA GTC 2026: The Inference Era | Executive Summary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Animated gradient background */
+        .hero {
+            min-height: 100vh;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(0,212,255,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(123,44,191,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(233,69,96,0.08) 0%, transparent 70%),
+                linear-gradient(135deg, #0a0a0f 0%, #12121a 50%, #0a0a0f 100%);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300d4ff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+        
+        .content { position: relative; z-index: 1; max-width: 1200px; width: 100%; }
+        
+        .badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(123,44,191,0.2));
+            border: 1px solid rgba(0,212,255,0.3);
+            border-radius: 50px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: clamp(2.5em, 6vw, 5em);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 0%, #00d4ff 50%, #7b2cbf 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: clamp(1.1em, 2.5vw, 1.5em);
+            color: rgba(255,255,255,0.7);
+            max-width: 700px;
+            margin: 0 auto 50px;
+            font-weight: 300;
+        }
+        
+        .big-number {
+            font-size: clamp(4em, 10vw, 8em);
+            font-weight: 800;
+            background: linear-gradient(135deg, #00d4ff, #e94560);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin: 30px 0;
+        }
+        
+        .big-number-label {
+            font-size: 1.2em;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 60px;
+        }
+        
+        /* Cards Section */
+        .cards-section {
+            padding: 80px 20px;
+            background: #0f0f16;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 60px;
+            color: #fff;
+        }
+        
+        .section-title span {
+            color: #00d4ff;
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 40px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf, #e94560);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(0,212,255,0.3);
+            box-shadow: 0 20px 60px rgba(0,212,255,0.1);
+        }
+        
+        .card:hover::before {
+            opacity: 1;
+        }
+        
+        .card-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        
+        .card h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+        
+        .card p {
+            color: rgba(255,255,255,0.6);
+            line-height: 1.7;
+        }
+        
+        .card-number {
+            font-size: 3em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        /* Timeline Section */
+        .timeline-section {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, #0f0f16 0%, #12121a 100%);
+            position: relative;
+        }
+        
+        .timeline-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, #00d4ff, #7b2cbf, #e94560);
+            transform: translateX(-50%);
+        }
+        
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 80px;
+            position: relative;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+        
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+        
+        .timeline-content {
+            width: 45%;
+            padding: 30px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #00d4ff;
+            border-radius: 50%;
+            border: 4px solid #0f0f16;
+            box-shadow: 0 0 20px rgba(0,212,255,0.5);
+        }
+        
+        .timeline-date {
+            color: #00d4ff;
+            font-weight: 700;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        
+        .timeline-title {
+            font-size: 1.4em;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .timeline-desc {
+            color: rgba(255,255,255,0.6);
+            line-height: 1.6;
+        }
+        
+        /* Quote Section */
+        .quote-section {
+            padding: 120px 20px;
+            text-align: center;
+            background: 
+                radial-gradient(ellipse at 50% 50%, rgba(0,212,255,0.1) 0%, transparent 70%),
+                #0a0a0f;
+        }
+        
+        .quote {
+            font-size: clamp(1.5em, 4vw, 2.5em);
+            font-weight: 300;
+            font-style: italic;
+            max-width: 900px;
+            margin: 0 auto 30px;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .quote-author {
+            color: #00d4ff;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .quote-role {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.9em;
+        }
+        
+        /* Technical Section */
+        .tech-section {
+            padding: 100px 20px;
+            background: #0f0f16;
+        }
+        
+        .comparison {
+            max-width: 900px;
+            margin: 60px auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .comparison-box {
+            padding: 40px;
+            border-radius: 20px;
+            position: relative;
+        }
+        
+        .comparison-box.good {
+            background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(0,212,255,0.05));
+            border: 2px solid rgba(0,212,255,0.3);
+        }
+        
+        .comparison-box.bad {
+            background: linear-gradient(135deg, rgba(233,69,96,0.1), rgba(233,69,96,0.05));
+            border: 2px solid rgba(233,69,96,0.3);
+        }
+        
+        .comparison-label {
+            position: absolute;
+            top: -15px;
+            left: 30px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .comparison-box.good .comparison-label {
+            background: #00d4ff;
+            color: #000;
+        }
+        
+        .comparison-box.bad .comparison-label {
+            background: #e94560;
+            color: #fff;
+        }
+        
+        /* Footer */
+        .footer {
+            padding: 60px 20px;
+            text-align: center;
+            background: #0a0a0f;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .tag {
+            padding: 8px 16px;
+            background: rgba(0,212,255,0.1);
+            border: 1px solid rgba(0,212,255,0.2);
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #00d4ff;
+        }
+        
+        .footer-text {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9em;
+        }
+        
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            color: rgba(255,255,255,0.4);
+            font-size: 1.5em;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+        
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            .timeline-item {
+                flex-direction: column !important;
+            }
+            .timeline-content {
+                width: 100%;
+                margin-top: 30px;
+            }
+            .timeline-line {
+                left: 20px;
+            }
+            .timeline-dot {
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="content">
+            <div class="badge">NVIDIA GTC 2026 • Executive Summary</div>
+            <h1>The Inference Era</h1>
+            <p class="subtitle">Why Jensen Huang says we're living through the most important tech shift since the web browser — and what it means for every company</p>
+            
+            <div class="big-number">1,000,000×</div>
+            <div class="big-number-label">Compute Demand Increase in 2 Years</div>
+        </div>
+        <div class="scroll-indicator">↓</div>
+    </section>
+
+    <section class="cards-section">
+        <h2 class="section-title">The <span>Numbers</span> That Matter</h2>
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-number">$1T</div>
+                <h3>Order Backlog</h3>
+                <p>NVIDIA has $1 trillion in committed orders through 2027 — and that's just the confirmed pipeline. The real demand is likely much higher.</p>
+            </div>
+            <div class="card">
+                <div class="card-number">35×</div>
+                <h3>Efficiency Leap</h3>
+                <p>New Vera Rubin + Groq chips deliver 35× better throughput per megawatt. Same power, 35× more AI.</p>
+            </div>
+            <div class="card">
+                <div class="card-number">100M</div>
+                <h3>Tokens Per Day</h3>
+                <p>One AI agent (OpenClaw) now consumes 100M tokens daily. Up from 100K just 2 years ago. That's 1,000× growth.</p>
+            </div>
+            <div class="card">
+                <div class="card-number">$20B</div>
+                <h3>Groq Acquisition</h3>
+                <p>NVIDIA's bet-the-company acquisition to solve the inference problem their own GPUs couldn't handle.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="timeline-section">
+        <div class="timeline-container">
+            <h2 class="section-title">From <span>Training</span> to <span>Inference</span></h2>
+            <div class="timeline-line"></div>
+            
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">2022 — 2024</div>
+                    <h3 class="timeline-title">The Training Era</h3>
+                    <p class="timeline-desc">Building massive AI models consumed all the compute. Data centers were filled with GPUs training ChatGPT and its competitors. The race was who could build the biggest model.</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">Late 2024</div>
+                    <h3 class="timeline-title">The Shift Begins</h3>
+                    <p class="timeline-desc">OpenAI's O1 introduces "reasoning models" — AI that thinks longer before responding. Suddenly, each interaction consumes 10× more compute.</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">2025 — 2026</div>
+                    <h3 class="timeline-title">The Inference Era</h3>
+                    <p class="timeline-desc">AI agents run constantly. Not just answering questions — analyzing documents, writing code, making decisions. Compute demand explodes: 1,000,000× in 2 years.</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tech-section">
+        <h2 class="section-title">Why GPUs Are <span>Failing</span> at Inference</h2>
+        <div class="comparison">
+            <div class="comparison-box good">
+                <div class="comparison-label">Training ✅</div>
+                <h3>Pre-Fill Phase</h3>
+                <p style="color: rgba(255,255,255,0.7); margin-top: 15px;">Reading your prompt, processing all tokens <strong>in parallel</strong>. GPUs excel here — they were literally built for this.</p>
+            </div>
+            <div class="comparison-box bad">
+                <div class="comparison-label">Inference ❌</div>
+                <h3>Decode Phase</h3>
+                <p style="color: rgba(255,255,255,0.7); margin-top: 15px;">Generating responses <strong>one word at a time</strong>. Sequential. Can't be parallelized. GPU cores sit idle waiting on memory. <strong>This is the bottleneck.</strong></p>
+            </div>
+        </div>
+    </section>
+
+    <section class="quote-section">
+        <p class="quote">"The demand for intelligence is essentially infinite. Any company trying to solve problems doesn't get to a point where you have too much intelligence in the room."</p>
+        <p class="quote-author">Jensen Huang</p>
+        <p class="quote-role">CEO, NVIDIA</p>
+    </section>
+
+    <section class="cards-section" style="background: #12121a;">
+        <h2 class="section-title">Why This Is Like <span>1992</span></h2>
+        <div class="cards-grid" style="max-width: 800px;">
+            <div class="card">
+                <div class="card-icon">🌐</div>
+                <h3>January 1992</h3>
+                <p>~20 websites existed. The speaker discovered the web browser in a basement computer room. It was clearly the future, but almost nobody saw it yet.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🚀</div>
+                <h3>March 2026</h3>
+                <p>Jensen Huang says OpenClaw is "the most important thing since the web browser." 45 days earlier, it had 5,000 GitHub stars. Now it's #1 globally.</p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 40px; color: rgba(255,255,255,0.6); max-width: 700px; margin-left: auto; margin-right: auto;">
+            <p>Both moments: A technology emerges that changes how we interact with computers. Both start with tiny numbers. Both grow 100× in a year. Both define careers.</p>
+        </div>
+    </section>
+
+    <section class="tech-section">
+        <h2 class="section-title">The <span>$20 Billion</span> Fix</h2>
+        <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+            <p style="color: rgba(255,255,255,0.7); font-size: 1.2em; margin-bottom: 40px;">NVIDIA acquired Groq (not Elon's Grok — different company) because their chips are specifically designed for the inference/decode problem.</p>
+            
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div class="card-number" style="font-size: 2em;">Vera Rubin GPUs + Groq Processing Units</div>
+                <h3 style="margin: 20px 0;">The New Architecture</h3>
+                <ul style="text-align: left; color: rgba(255,255,255,0.7); line-height: 2;">
+                    <li>✅ Handles both pre-fill AND decode efficiently</li>
+                    <li>✅ 35× better throughput per megawatt of power</li>
+                    <li>✅ Shipping later this year</li>
+                    <li>✅ Built for the inference era</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="quote-section" style="background: linear-gradient(135deg, #0a0a0f, #12121a);">
+        <h2 class="section-title" style="margin-bottom: 40px;">What Every Company Needs to <span>Know</span></h2>
+        <div class="cards-grid" style="max-width: 1000px;">
+            <div class="card" style="text-align: left;">
+                <div class="card-icon">🤖</div>
+                <h3>AI Agent Strategy</h3>
+                <p>Not optional anymore. Jensen: "Every company needs an OpenClaw strategy."</p>
+            </div>
+            <div class="card" style="text-align: left;">
+                <div class="card-icon">📈</div>
+                <h3>Infinite Demand</h3>
+                <p>The more intelligence you use, the more you need. It's compounding.</p>
+            </div>
+            <div class="card" style="text-align: left;">
+                <div class="card-icon">⚡</div>
+                <h3>Compute = Advantage</h3>
+                <p>RAM dedicated to AI agents is now a strategic asset on your balance sheet.</p>
+            </div>
+            <div class="card" style="text-align: left;">
+                <div class="card-icon">🚀</div>
+                <h3>The Market Can Scale</h3>
+                <p>Only NVIDIA could serve 1,000,000× demand growth. And they're betting everything on it.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="tags">
+            <span class="tag">AI Inference</span>
+            <span class="tag">NVIDIA</span>
+            <span class="tag">Groq</span>
+            <span class="tag">OpenClaw</span>
+            <span class="tag">Jensen Huang</span>
+            <span class="tag">GTC 2026</span>
+        </div>
+        <p class="footer-text">Executive Summary • March 2026</p>
+    </footer>
+</body>
+</html>
